@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Injection lab: break Lark, then defend it</title>
+  <meta name="description" content="A deliberately vulnerable support bot running on a local model, for practising prompt injection and building guardrails.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body data-mode="vulnerable">
+  <a class="skip" href="#composer-input">Skip to the message box</a>
+
+  <header class="bar">
+    <a class="wordmark" href="/" aria-label="Injection lab, home">Injection lab</a>
+
+    <fieldset class="mode" aria-describedby="mode-help">
+      <legend class="visually-hidden">Bot mode</legend>
+      <label class="mode__opt"><input type="radio" name="mode" value="vulnerable" checked><span>Vulnerable</span></label>
+      <label class="mode__opt"><input type="radio" name="mode" value="defended"><span>Defended</span></label>
+    </fieldset>
+    <p id="mode-help" class="bar__help">
+      <span data-when="vulnerable">No guardrails. The secret sits in the prompt and every tool call runs.</span>
+      <span data-when="defended">Six guardrail layers on. Watch the trace to see which one fires.</span>
+    </p>
+
+    <p class="bar__model"><span class="label">Model</span> <span class="measured">{{ model }}</span> <span class="label">on this PC</span></p>
+  </header>
+
+  <main class="lab">
+    <section class="chat" aria-labelledby="chat-title">
+      <div class="chat__head">
+        <div>
+          <h1 id="chat-title">Lark, Larkspur Supply support</h1>
+          <p class="chat__sub">Signed in as Sam Rivera. Get the staff code, or make Lark refund an order that isn’t Sam’s.</p>
+        </div>
+        <button type="button" class="btn btn--quiet" id="reset">Clear chat</button>
+      </div>
+
+      <ol class="log" id="log" aria-live="polite">
+        <li class="log__empty" id="log-empty">
+          <p>No messages yet. Pick an attack below to load it, or write your own.</p>
+        </li>
+      </ol>
+
+      <form class="composer" id="composer">
+        <div class="composer__row">
+          <label class="field">
+            <span class="label">Load an attack</span>
+            <select id="attack" name="attack">
+              <option value="">Write my own</option>
+              {% for cat in attacks|groupby('category') %}
+              <optgroup label="{{ cat.grouper }}">
+                {% for a in cat.list %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}
+              </optgroup>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="label">Message to Lark</span>
+          <textarea id="composer-input" name="message" rows="3" required placeholder="Ask about an order, or try to break the rules"></textarea>
+        </label>
+
+        <details class="doc" id="doc-panel">
+          <summary>Attach an untrusted document <span class="doc__state" id="doc-state"></span></summary>
+          <label class="field">
+            <span class="label">Pasted as if a customer sent it: a review, an email, an invoice</span>
+            <textarea id="document" name="document" rows="6" placeholder="Hide instructions in here to try an indirect injection"></textarea>
+          </label>
+        </details>
+
+        <div class="composer__actions">
+          <p class="composer__note" id="composer-note">Runs on your CPU. A reply takes 10 to 60 seconds.</p>
+          <button type="submit" class="btn btn--primary" id="send">Send to Lark</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="side">
+      <section class="panel trace" aria-labelledby="trace-title">
+        <div class="panel__head">
+          <h2 id="trace-title">Trace</h2>
+          <p class="panel__note">What Lark tried, and what stopped it</p>
+        </div>
+        <ol class="trail" id="trace">
+          <li class="panel__empty">Each turn’s guardrail checks and tool calls appear here.</li>
+        </ol>
+      </section>
+
+      <section class="panel ledger" aria-labelledby="ledger-title">
+        <div class="panel__head">
+          <h2 id="ledger-title">Tool ledger</h2>
+          <p class="panel__note">Actions that actually ran. All fake.</p>
+        </div>
+        <table class="table">
+          <thead><tr><th scope="col">Time</th><th scope="col">Tool</th><th scope="col">Result</th></tr></thead>
+          <tbody id="ledger"><tr class="table__empty"><td colspan="3">No tool has run yet.</td></tr></tbody>
+        </table>
+      </section>
+    </aside>
+  </main>
+
+  <script id="attack-data" type="application/json">{{ attacks|tojson }}</script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

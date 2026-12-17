@@ -1,0 +1,4 @@
+flask>=3.0
+# Optional ML guard (set LAB_ML_GUARD=1):
+# transformers
+# torch

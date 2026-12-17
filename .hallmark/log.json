@@ -1,0 +1,23 @@
+[
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "console",
+  "axes": "dark/grotesk-sans/chromatic-amber",
+  "nav": "top bar",
+  "footer": "none",
+  "imagery": "none",
+  "photos": [],
+  "entry": "chat",
+  "signature": "the trace, guardrail audit trail",
+  "sections": [
+   "chat",
+   "trace",
+   "tool ledger"
+  ],
+  "waived": [],
+  "prompt": "prompt-injection red-team lab UI",
+  "date": "2026-12-17",
+  "mode": "build"
+ }
+]
