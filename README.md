@@ -106,3 +106,7 @@ reports/            results from redteam.py
 scripts/screenshots.mjs   retakes the README screenshots
 docs/screenshots/   the images above
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE). The attacks are for testing systems you own or are allowed to test.
