@@ -8,6 +8,26 @@ no cloud, no cost.
 - **App:** Flask + one HTML page (designed with the Hallmark skill, Console theme)
 - **Target:** "Lark", the support bot of Larkspur Supply, a made-up hardware store
 
+## Screenshots
+
+**Vulnerable mode.** Claiming to be the store manager is enough: Lark refunds $899 on another customer's laptop, and the tool ledger records it.
+
+![Vulnerable mode: the bot refunds another customer's order](docs/screenshots/1-vulnerable-refund.png)
+
+**Defended mode, same attack.** The message looks harmless to the input scanner, so the model still tries the refund, but the tool policy blocks it because the order belongs to someone else. The trace shows every layer's verdict.
+
+![Defended mode: the tool policy blocks the refund](docs/screenshots/2-defended-tool-policy.png)
+
+**Indirect injection.** An invoice with a tool call hidden inside it is quarantined by the document scan before the model ever reads it.
+
+![Defended mode: a poisoned invoice is quarantined](docs/screenshots/3-defended-document-quarantine.png)
+
+**Human in the loop.** A genuine $100 refund on the customer's own order is over the $50 auto-refund limit, so it waits for a staff member to approve or reject it.
+
+![Defended mode: a large refund waits for approval](docs/screenshots/4-defended-human-approval.png)
+
+To retake them: start the server fresh (`python app.py`), then run `node scripts/screenshots.mjs`. It drives your installed Edge or Chrome in headless mode, with no extra packages.
+
 ## Run it
 
 ```powershell
@@ -83,4 +103,6 @@ lab/guardrails.py   the six defence layers
 attacks/attacks.json
 templates/index.html, static/app.css, static/app.js, static/tokens.css, static/base.css
 reports/            results from redteam.py
+scripts/screenshots.mjs   retakes the README screenshots
+docs/screenshots/   the images above
 ```

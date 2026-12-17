@@ -42,7 +42,7 @@ function el(tag, cls, text) {
   if (text != null) n.textContent = text;
   return n;
 }
-const now = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const now = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
 
 function addMessage(kind, name, body, extra) {
   $("#log-empty")?.remove();
@@ -169,6 +169,7 @@ form.addEventListener("submit", async (e) => {
     input.value = "";
     docInput.value = "";
     attackSel.value = "";
+    $("#doc-panel").open = false;
     updateDocState();
     note.textContent = "Runs on your CPU. A reply takes 10 to 60 seconds.";
     refreshLedger();
